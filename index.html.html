@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>הלוח השלי</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#FFFBF2; --yellow:#FFD166; --brown:#5C3D00;
+  --light-brown:#9B7A40; --border:#E8D5B7; --radius:16px;
+  --shadow:0 4px 16px rgba(0,0,0,0.09);
+  --r1:#FFF0F0; --r2:#F0F6FF; --r3:#F0FFF4;
+  --r4:#F8F0FF; --r5:#FFF8F0; --r6:#F0FFFD;
+  --green:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Varela Round',sans-serif;background:var(--bg);color:var(--brown);min-height:100vh;padding-bottom:40px;}
+
+/* HEADER */
+.header{background:var(--yellow);padding:14px 16px 10px;text-align:center;border-bottom:3px solid var(--brown);}
+.header h1{font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--brown);}
+.week-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px;}
+.week-nav button{background:var(--brown);color:var(--yellow);border:none;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;font-weight:bold;display:flex;align-items:center;justify-content:center;}
+.week-label{font-family:'Fredoka One',cursive;font-size:0.95rem;color:var(--brown);}
+.mode-badge{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:20px;font-size:0.75rem;font-weight:bold;}
+.mode-badge.parent{background:var(--brown);color:var(--yellow);}
+.mode-badge.child{background:var(--green);color:white;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:3px solid var(--border);background:white;}
+.tab{flex:1;padding:10px 4px;text-align:center;font-family:'Fredoka One',cursive;font-size:0.85rem;cursor:pointer;color:var(--light-brown);border-bottom:3px solid transparent;margin-bottom:-3px;transition:all 0.2s;}
+.tab.active{color:var(--brown);border-color:var(--brown);background:var(--bg);}
+.tab.hidden{display:none;}
+
+/* MANAGER TABS */
+.manager-tab{display:none;padding:16px;}
+.manager-tab.visible{display:block;}
+.manager-desc{font-size:0.82rem;color:var(--light-brown);margin-bottom:12px;line-height:1.5;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-bottom:16px;}
+.person-card{background:white;border:2px solid var(--border);border-radius:var(--radius);padding:10px 8px;text-align:center;position:relative;box-shadow:var(--shadow);}
+.person-photo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid var(--yellow);margin:0 auto 6px;display:block;}
+.person-photo-placeholder{width:58px;height:58px;border-radius:50%;background:var(--yellow);margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;border:3px solid var(--border);}
+.person-name{font-size:0.72rem;font-weight:bold;color:var(--brown);line-height:1.2;}
+.person-delete{position:absolute;top:3px;left:3px;background:#ff4444;color:white;border:none;border-radius:50%;width:18px;height:18px;font-size:0.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.add-card-btn{background:white;border:2px dashed var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--light-brown);cursor:pointer;min-height:98px;transition:all 0.2s;}
+.add-card-btn:hover{border-color:var(--brown);background:var(--yellow);}
+
+/* TABLE */
+#tab-schedule{display:none;overflow-x:auto;}
+#tab-schedule.visible{display:block;}
+table{width:100%;border-collapse:collapse;min-width:540px;background:white;}
+thead th{background:var(--brown);color:var(--yellow);font-family:'Fredoka One',cursive;font-size:1rem;padding:10px 4px;text-align:center;border:2px solid #3D2B00;}
+thead th:first-child{background:var(--yellow);color:var(--brown);font-size:0.7rem;font-family:'Varela Round',sans-serif;min-width:68px;}
+td.row-label{background:var(--yellow);color:var(--brown);font-size:0.68rem;font-weight:bold;text-align:center;padding:6px 4px;border:1.5px solid var(--border);vertical-align:middle;line-height:1.3;}
+.row-ico{font-size:1.1rem;display:block;}
+td.cell{text-align:center;padding:3px;border:1.5px solid var(--border);vertical-align:middle;cursor:pointer;min-width:58px;height:66px;position:relative;transition:background 0.15s;}
+td.cell:hover{background:#FFF3D0 !important;}
+tr.r1 td.cell{background:var(--r1);} tr.r2 td.cell{background:var(--r2);}
+tr.r3 td.cell{background:var(--r3);} tr.r4 td.cell{background:var(--r4);}
+tr.r5 td.cell{background:var(--r5);} tr.r6 td.cell{background:var(--r6);}
+.cell-img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2.5px solid var(--yellow);display:block;margin:0 auto;}
+.cell-emoji{font-size:1.8rem;line-height:1;display:block;}
+.cell-label{font-size:0.58rem;color:var(--brown);font-weight:bold;margin-top:1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px;display:block;}
+.cell-clear{position:absolute;top:1px;left:1px;background:rgba(255,68,68,0.9);color:white;border:none;border-radius:50%;width:15px;height:15px;font-size:0.5rem;cursor:pointer;display:none;align-items:center;justify-content:center;}
+td.cell:hover .cell-clear.show{display:flex;}
+
+/* CHECK OVERLAY on cell */
+.cell-check{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.2rem;pointer-events:none;opacity:0;transition:opacity 0.2s;}
+.cell-check.checked{opacity:1;}
+td.cell.checked-cell{border:3px solid var(--green) !important;border-radius:4px;}
+
+/* OVERLAYS */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:white;border-radius:24px 24px 0 0;padding:18px 16px 28px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;}
+.modal-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 12px;}
+.modal h3{font-family:'Fredoka One',cursive;color:var(--brown);font-size:1.2rem;margin-bottom:12px;text-align:center;}
+
+/* PICKER */
+.picker-section{margin-bottom:12px;}
+.picker-section-title{font-size:0.72rem;color:var(--light-brown);margin-bottom:8px;font-weight:bold;letter-spacing:0.5px;text-transform:uppercase;}
+.picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.picker-item{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:8px 4px 6px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.picker-item:hover{border-color:var(--brown);background:var(--yellow);transform:scale(1.04);}
+.picker-item img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--yellow);display:block;margin:0 auto 3px;}
+.pi-emoji{font-size:1.9rem;display:block;margin-bottom:3px;}
+.pi-label{font-size:0.65rem;font-weight:bold;color:var(--brown);line-height:1.2;}
+.emoji-row{display:flex;flex-wrap:wrap;gap:8px;}
+.emoji-chip{font-size:1.8rem;background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:5px 7px;cursor:pointer;transition:all 0.15s;}
+.emoji-chip:hover{background:var(--yellow);border-color:var(--brown);transform:scale(1.1);}
+
+/* FORMS */
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:0.8rem;font-weight:bold;margin-bottom:4px;color:var(--brown);}
+.form-group input[type=text],.form-group input[type=password]{width:100%;border:2px solid var(--border);border-radius:10px;padding:10px 12px;font-family:'Varela Round',sans-serif;font-size:0.95rem;outline:none;color:var(--brown);}
+.form-group input:focus{border-color:var(--brown);}
+.photo-upload-btn{width:100%;background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:0.9rem;color:var(--light-brown);transition:all 0.2s;display:block;}
+.photo-upload-btn:hover{border-color:var(--brown);background:var(--yellow);}
+.photo-preview{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--yellow);margin:0 auto 8px;display:block;}
+.btn-primary{width:100%;background:var(--brown);color:var(--yellow);border:none;border-radius:12px;padding:13px;font-family:'Fredoka One',cursive;font-size:1.05rem;cursor:pointer;margin-top:6px;}
+.btn-secondary{width:100%;background:#eee;color:#555;border:none;border-radius:12px;padding:11px;font-family:'Varela Round',sans-serif;font-size:0.9rem;cursor:pointer;margin-top:8px;}
+.btn-danger{width:100%;background:#ff4444;color:white;border:none;border-radius:12px;padding:11px;font-family:'Varela Round',sans-serif;font-size:0.9rem;cursor:pointer;margin-top:8px;}
+
+/* EMOJI SELECTOR */
+.selected-emoji-display{font-size:3rem;text-align:center;margin:8px 0;display:block;}
+.emoji-selector-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-height:200px;overflow-y:auto;margin:10px 0;padding:4px;border:2px solid var(--border);border-radius:12px;background:var(--bg);}
+.es-btn{font-size:1.4rem;background:none;border:2px solid transparent;border-radius:8px;padding:3px;cursor:pointer;transition:all 0.1s;aspect-ratio:1;display:flex;align-items:center;justify-content:center;}
+.es-btn:hover{border-color:var(--brown);background:var(--yellow);}
+.es-btn.selected{border-color:var(--brown);background:var(--yellow);}
+
+/* LOGIN SCREEN */
+#loginScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:32px 20px;}
+#loginScreen h2{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--brown);margin-bottom:8px;}
+#loginScreen p{font-size:0.85rem;color:var(--light-brown);margin-bottom:20px;text-align:center;}
+.login-box{background:white;border-radius:var(--radius);padding:24px;width:100%;max-width:320px;box-shadow:var(--shadow);border:2px solid var(--border);}
+
+/* SYNC STATUS */
+.sync-bar{background:white;border-bottom:1px solid var(--border);padding:4px 12px;font-size:0.72rem;color:var(--light-brown);text-align:center;min-height:24px;}
+.sync-bar.syncing{color:#f59e0b;}
+.sync-bar.ok{color:var(--green);}
+.sync-bar.err{color:#ef4444;}
+
+/* SETTINGS TAB */
+.settings-section{background:white;border-radius:var(--radius);padding:16px;margin-bottom:12px;border:2px solid var(--border);}
+.settings-section h4{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--brown);margin-bottom:10px;}
+
+/* PRINT */
+@media print{
+  .tabs,.week-nav,.overlay,.cell-clear,.manager-tab,.sync-bar,.mode-badge{display:none !important;}
+  #tab-schedule{display:block !important;overflow:visible;}
+  body{background:white;}
+  .header{background:var(--yellow);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN (parent) -->
+<div id="loginScreen" style="display:none;">
+  <h2>🔐 כניסת הורה</h2>
+  <p>הכנס/י את הקוד הסודי שלך כדי להיכנס למצב עריכה</p>
+  <div class="login-box">
+    <div class="form-group">
+      <label>קוד סודי</label>
+      <input type="password" id="loginCode" placeholder="הקוד שלך..." onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">🔓 כניסה</button>
+    <button class="btn-secondary" onclick="cancelLogin()">ביטול</button>
+    <div id="loginError" style="color:#ef4444;font-size:0.8rem;margin-top:8px;text-align:center;display:none;">קוד שגוי, נסי שנית</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="header">
+    <h1>🌟 הלוח השלי 🌟</h1>
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">◀</button>
+      <span class="week-label" id="week-label">השבוע</span>
+      <button onclick="changeWeek(1)">▶</button>
+    </div>
+    <div id="modeBadge" class="mode-badge child">👁️ מצב צפייה</div>
+  </div>
+
+  <div class="sync-bar" id="syncBar">מתחבר...</div>
+
+  <div class="tabs" id="tabsBar">
+    <div class="tab active" id="tab-btn-schedule" onclick="showTab('schedule')">📅 לוח</div>
+    <div class="tab hidden" id="tab-btn-people" onclick="showTab('people')">👤 אנשים</div>
+    <div class="tab hidden" id="tab-btn-symbols" onclick="showTab('symbols')">⭐ סמלים</div>
+    <div class="tab" id="tab-btn-settings" onclick="showTab('settings')">⚙️</div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="tab-schedule" class="visible">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>א׳</th><th>ב׳</th><th>ג׳</th><th>ד׳</th><th>ה׳</th><th>ו׳</th><th>שבת</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- PEOPLE -->
+  <div id="tab-people" class="manager-tab">
+    <p class="manager-desc">הוסיפי כאן את כל האנשים שמופיעים בלוח עם תמונה ושם 😊</p>
+    <div class="cards-grid" id="people-grid"></div>
+  </div>
+
+  <!-- SYMBOLS -->
+  <div id="tab-symbols" class="manager-tab">
+    <p class="manager-desc">הוסיפי סמלים מיוחדים — חוגים, פעילויות, דברים מיוחדים ✨</p>
+    <div class="cards-grid" id="symbols-grid"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-settings" class="manager-tab">
+    <div class="settings-section">
+      <h4>🔐 מצב הורה</h4>
+      <div id="settingsParentInfo"></div>
+    </div>
+    <div class="settings-section" id="setupCodeSection" style="display:none;">
+      <h4>הגדר קוד סודי</h4>
+      <div class="form-group">
+        <label>קוד חדש (לפחות 4 תווים)</label>
+        <input type="password" id="newCode1" placeholder="קוד...">
+      </div>
+      <div class="form-group">
+        <label>אימות קוד</label>
+        <input type="password" id="newCode2" placeholder="שוב...">
+      </div>
+      <button class="btn-primary" onclick="saveCode()">✅ שמור קוד</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PICKER MODAL ══ -->
+<div class="overlay" id="pickerOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="picker-title">מי / מה כאן?</h3>
+    <div class="picker-section" id="people-section">
+      <div class="picker-section-title">👤 אנשים</div>
+      <div class="picker-grid" id="people-picker"></div>
+    </div>
+    <div class="picker-section" id="custom-symbols-section">
+      <div class="picker-section-title">⭐ הסמלים שלי</div>
+      <div class="picker-grid" id="custom-symbols-picker"></div>
+    </div>
+    <div class="picker-section" id="emoji-section">
+      <div class="picker-section-title">🎨 סמלים בסיסיים</div>
+      <div class="emoji-row" id="emoji-picker"></div>
+    </div>
+    <button class="btn-secondary" onclick="closeAllModals()">✖ סגור</button>
+  </div>
+</div>
+
+<!-- ══ ADD PERSON ══ -->
+<div class="overlay" id="addPersonOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>הוסף אדם</h3>
+    <div style="text-align:center;margin-bottom:12px;">
+      <img id="newPersonPreview" class="photo-preview" style="display:none" src="" alt="">
+      <label class="photo-upload-btn" for="photoInput" id="uploadLabel">📷 לחצי להעלאת תמונה</label>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
+    </div>
+    <div class="form-group">
+      <label>שם / כינוי</label>
+      <input type="text" id="newPersonName" placeholder="אמא בוקר, סבא...">
+    </div>
+    <button class="btn-primary" onclick="savePerson()">✅ שמור</button>
+    <button class="btn-secondary" onclick="closeAllModals()">ביטול</button>
+  </div>
+</div>
+
+<!-- ══ ADD SYMBOL ══ -->
+<div class="overlay" id="addSymbolOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>הוסף סמל חדש</h3>
+    <div class="form-group">
+      <label>שם הסמל</label>
+      <input type="text" id="newSymbolName" placeholder="כדורגל, ריפוי בדיבור...">
+    </div>
+    <div class="form-group">
+      <label>בחרי אמוג׳י</label>
+      <span class="selected-emoji-display" id="selectedEmojiDisplay">⭐</span>
+      <div class="emoji-selector-grid" id="emojiSelectorGrid"></div>
+    </div>
+    <button class="btn-primary" onclick="saveSymbol()">✅ שמור סמל</button>
+    <button class="btn-secondary" onclick="closeAllModals()">ביטול</button>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────
+const STORAGE_KEY_SCHEDULE = 'family-schedule-data';
+const STORAGE_KEY_CHECKS   = 'family-schedule-checks';
+const STORAGE_KEY_PEOPLE   = 'family-schedule-people';
+const STORAGE_KEY_SYMBOLS  = 'family-schedule-symbols';
+const STORAGE_KEY_CODE     = 'family-schedule-code';
+
+const DAYS = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'];
+const ROWS = [
+  {key:'morning',  emoji:'🌄',label:'בוקר\nמי איתי?',  cls:'r1',extras:['😴','🌅','🌙','🍳']},
+  {key:'bus_go',   emoji:'🚌',label:'הסעה\nבוקר',      cls:'r2',extras:['🚌','🚗','👣','❌']},
+  {key:'school',   emoji:'🏫',label:'ביס /\nחופש',      cls:'r3',extras:['🏫','🏠','📚','🎒','❌']},
+  {key:'bus_back', emoji:'🚌',label:'הסעה\nצהריים',     cls:'r4',extras:['🚌','🚗','👣','❌']},
+  {key:'pickup',   emoji:'👐',label:'מי מקבל?',        cls:'r2',extras:[]},
+  {key:'afternoon',emoji:'☀️',label:'אחה"צ\nמי איתי?', cls:'r5',extras:['🎮','🛝','🏃','📺']},
+  {key:'activity', emoji:'🎯',label:'חוג /\nמיוחד',    cls:'r6',extras:['❌','🌟','💊','🎂','🏕️']},
+  {key:'night',    emoji:'🌙',label:'לילה\nאיפה ישן?', cls:'r1',extras:['🏠','⭐','🌙']},
+];
+const ALL_EMOJIS=['⚽','🏀','🎾','🏊','🤸','🥋','🏇','🎯','🎳','🏋️','🎨','🎭','🎵','🎸','🎹','🥁','🎤','🖌️','✏️','📚','🌈','⭐','🌟','💫','🔥','❄️','🌸','🌻','🍎','🍕','🎂','🎁','🎈','🎉','🏆','🥇','🎖️','🎠','🎡','🎢','🚗','🚌','✈️','🚂','🛵','🚲','🛹','🛼','🏄','🚀','🐶','🐱','🐰','🦁','🐘','🦒','🐬','🦋','🐢','🦜','💊','🩺','🏥','🛁','🛏️','🏠','🏡','⛪','🏫','🌳','😊','😴','🤒','😎','🥳','😢','😠','🤗','🙏','👋'];
+
+// ─── STATE ───────────────────────────────────────────
+let isParent = false;
+let weekOffset = 0;
+let scheduleData = {};   // weekKey -> rowKey -> colIdx -> {type,emoji,label,personId}
+let checksData = {};     // weekKey -> rowKey -> colIdx -> true
+let people = [];
+let customSymbols = [];
+let parentCode = null;
+let newPersonPhoto = null;
+let selectedSymbolEmoji = '⭐';
+let editingCell = null;
+let syncPending = false;
+
+// ─── SYNC (window.storage) ───────────────────────────
+async function syncLoad() {
+  setSyncStatus('syncing','🔄 מסנכרן...');
+  try {
+    const [sd, cd, pd, symd, cod] = await Promise.all([
+      safeGet(STORAGE_KEY_SCHEDULE),
+      safeGet(STORAGE_KEY_CHECKS),
+      safeGet(STORAGE_KEY_PEOPLE),
+      safeGet(STORAGE_KEY_SYMBOLS),
+      safeGet(STORAGE_KEY_CODE),
+    ]);
+    if(sd)  scheduleData  = JSON.parse(sd);
+    if(cd)  checksData    = JSON.parse(cd);
+    if(pd)  people        = JSON.parse(pd);
+    if(symd)customSymbols = JSON.parse(symd);
+    if(cod) parentCode    = cod;
+    setSyncStatus('ok','✅ מסונכרן');
+  } catch(e) {
+    setSyncStatus('err','⚠️ שגיאת חיבור');
+  }
+  renderTable(); renderPeople(); renderSymbols(); renderSettings();
+}
+
+async function safeGet(key) {
+  try {
+    const r = await window.storage.get(key, true);
+    return r ? r.value : null;
+  } catch(e) { return null; }
+}
+
+async function safeSet(key, val) {
+  try { await window.storage.set(key, val, true); } catch(e) {}
+}
+
+async function syncSave(what) {
+  setSyncStatus('syncing','🔄 שומר...');
+  try {
+    if(what==='schedule') await safeSet(STORAGE_KEY_SCHEDULE, JSON.stringify(scheduleData));
+    if(what==='checks')   await safeSet(STORAGE_KEY_CHECKS,   JSON.stringify(checksData));
+    if(what==='people')   await safeSet(STORAGE_KEY_PEOPLE,   JSON.stringify(people));
+    if(what==='symbols')  await safeSet(STORAGE_KEY_SYMBOLS,  JSON.stringify(customSymbols));
+    if(what==='code')     await safeSet(STORAGE_KEY_CODE,     parentCode);
+    setSyncStatus('ok','✅ נשמר');
+  } catch(e) {
+    setSyncStatus('err','⚠️ שגיאת שמירה');
+  }
+}
+
+function setSyncStatus(cls, msg) {
+  const bar = document.getElementById('syncBar');
+  bar.className = 'sync-bar ' + cls;
+  bar.textContent = msg;
+}
+
+// Auto-refresh for child (every 30s)
+setInterval(async () => {
+  if(!isParent) {
+    try {
+      const sd = await safeGet(STORAGE_KEY_SCHEDULE);
+      const cd = await safeGet(STORAGE_KEY_CHECKS);
+      if(sd) scheduleData = JSON.parse(sd);
+      if(cd) checksData   = JSON.parse(cd);
+      renderTable();
+      setSyncStatus('ok','✅ מסונכרן');
+    } catch(e) {}
+  }
+}, 30000);
+
+// ─── WEEK ─────────────────────────────────────────────
+function getWeekKey(off) {
+  const d=new Date(), sun=new Date(d);
+  sun.setDate(d.getDate()-d.getDay()+(off||0)*7);
+  return sun.toISOString().slice(0,10);
+}
+function getWeekLabel(off) {
+  const d=new Date(getWeekKey(off)), end=new Date(d);
+  end.setDate(d.getDate()+6);
+  const fmt=x=>x.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+  const lbl={0:'השבוע',1:'השבוע הבא','-1':'השבוע שעבר'};
+  return (lbl[off]?lbl[off]+' · ':'')+fmt(d)+' – '+fmt(end);
+}
+function changeWeek(dir){ weekOffset+=dir; document.getElementById('week-label').textContent=getWeekLabel(weekOffset); renderTable(); }
+
+// ─── CELL DATA ────────────────────────────────────────
+function getCellData(rk,c){ const wk=getWeekKey(weekOffset); return scheduleData[wk]?.[rk]?.[c]||null; }
+function setCellData(rk,c,val){
+  const wk=getWeekKey(weekOffset);
+  if(!scheduleData[wk]) scheduleData[wk]={};
+  if(!scheduleData[wk][rk]) scheduleData[wk][rk]={};
+  scheduleData[wk][rk][c]=val;
+  syncSave('schedule'); renderTable();
+}
+function getCheck(rk,c){ const wk=getWeekKey(weekOffset); return !!(checksData[wk]?.[rk]?.[c]); }
+function toggleCheck(rk,c){
+  const wk=getWeekKey(weekOffset);
+  if(!checksData[wk]) checksData[wk]={};
+  if(!checksData[wk][rk]) checksData[wk][rk]={};
+  checksData[wk][rk][c] = !checksData[wk][rk][c];
+  syncSave('checks'); renderTable();
+}
+
+// ─── TABLE ────────────────────────────────────────────
+function renderTable(){
+  document.getElementById('week-label').textContent=getWeekLabel(weekOffset);
+  const tbody=document.getElementById('tbody');
+  tbody.innerHTML='';
+  ROWS.forEach(row=>{
+    const tr=document.createElement('tr');
+    tr.className=row.cls;
+    const td0=document.createElement('td');
+    td0.className='row-label';
+    td0.innerHTML=`<span class="row-ico">${row.emoji}</span>${row.label.replace('\n','<br>')}`;
+    tr.appendChild(td0);
+    for(let i=0;i<7;i++){
+      const td=document.createElement('td');
+      td.className='cell';
+      const d=getCellData(row.key,i);
+      const checked=getCheck(row.key,i);
+      if(checked) td.classList.add('checked-cell');
+
+      if(d){
+        if(d.type==='person'){
+          const p=people.find(x=>x.id===d.personId);
+          if(p){
+            if(p.photo){ const img=document.createElement('img'); img.src=p.photo; img.className='cell-img'; td.appendChild(img); }
+            else { const em=document.createElement('span'); em.className='cell-emoji'; em.textContent='👤'; td.appendChild(em); }
+            const lbl=document.createElement('span'); lbl.className='cell-label'; lbl.textContent=p.name; td.appendChild(lbl);
+          }
+        } else if(d.type==='emoji'){
+          const em=document.createElement('span'); em.className='cell-emoji'; em.textContent=d.emoji; td.appendChild(em);
+          if(d.label){ const lbl=document.createElement('span'); lbl.className='cell-label'; lbl.textContent=d.label; td.appendChild(lbl); }
+        }
+        if(isParent){
+          const clr=document.createElement('button'); clr.className='cell-clear show'; clr.textContent='✕';
+          clr.onclick=e=>{e.stopPropagation();setCellData(row.key,i,null);}; td.appendChild(clr);
+        }
+      }
+
+      // check mark layer
+      const chk=document.createElement('div');
+      chk.className='cell-check'+(checked?' checked':'');
+      chk.textContent='✅';
+      td.appendChild(chk);
+
+      td.onclick=()=>{
+        if(isParent && d!==null){ openPicker(row,i); return; }
+        if(isParent && d===null){ openPicker(row,i); return; }
+        // child: toggle check only if cell has content
+        if(!isParent && d){ toggleCheck(row.key,i); }
+      };
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── PICKER ───────────────────────────────────────────
+function openPicker(row,colIdx){
+  if(!isParent) return;
+  editingCell={rowKey:row.key,colIdx};
+  document.getElementById('picker-title').textContent=`${DAYS[colIdx]} — ${row.label.replace('\n',' ')}`;
+
+  const csp=document.getElementById('custom-symbols-picker');
+  csp.innerHTML='';
+  customSymbols.forEach(sym=>{
+    const el=document.createElement('div'); el.className='picker-item';
+    el.innerHTML=`<span class="pi-emoji">${sym.emoji}</span><span class="pi-label">${sym.name}</span>`;
+    el.onclick=()=>{ setCellData(row.key,colIdx,{type:'emoji',emoji:sym.emoji,label:sym.name}); closeAllModals(); };
+    csp.appendChild(el);
+  });
+  document.getElementById('custom-symbols-section').style.display=customSymbols.length?'':'none';
+
+  const pp=document.getElementById('people-picker');
+  pp.innerHTML='';
+  people.forEach(p=>{
+    const el=document.createElement('div'); el.className='picker-item';
+    el.innerHTML=p.photo?`<img src="${p.photo}" alt="${p.name}"><span class="pi-label">${p.name}</span>`:`<span class="pi-emoji">👤</span><span class="pi-label">${p.name}</span>`;
+    el.onclick=()=>{ setCellData(row.key,colIdx,{type:'person',personId:p.id}); closeAllModals(); };
+    pp.appendChild(el);
+  });
+  document.getElementById('people-section').style.display=people.length?'':'none';
+
+  const ep=document.getElementById('emoji-picker');
+  ep.innerHTML='';
+  (row.extras||[]).forEach(em=>{
+    const btn=document.createElement('button'); btn.className='emoji-chip'; btn.textContent=em;
+    btn.onclick=()=>{ setCellData(row.key,colIdx,{type:'emoji',emoji:em}); closeAllModals(); };
+    ep.appendChild(btn);
+  });
+  document.getElementById('emoji-section').style.display=(row.extras||[]).length?'':'none';
+  document.getElementById('pickerOverlay').classList.add('open');
+}
+
+// ─── PEOPLE ───────────────────────────────────────────
+function renderPeople(){
+  const grid=document.getElementById('people-grid'); grid.innerHTML='';
+  people.forEach(p=>{
+    const card=document.createElement('div'); card.className='person-card';
+    card.innerHTML=p.photo?`<img src="${p.photo}" class="person-photo" alt="${p.name}">`:`<div class="person-photo-placeholder">👤</div>`;
+    card.innerHTML+=`<div class="person-name">${p.name}</div>`;
+    const del=document.createElement('button'); del.className='person-delete'; del.textContent='✕';
+    del.onclick=()=>{ if(confirm(`למחוק את ${p.name}?`)){ people=people.filter(x=>x.id!==p.id); syncSave('people'); renderPeople(); renderTable(); } };
+    card.appendChild(del); grid.appendChild(card);
+  });
+  if(isParent){
+    const add=document.createElement('div'); add.className='add-card-btn'; add.textContent='＋'; add.onclick=openAddPerson; grid.appendChild(add);
+  }
+}
+
+function openAddPerson(){
+  newPersonPhoto=null;
+  document.getElementById('newPersonName').value='';
+  document.getElementById('newPersonPreview').style.display='none';
+  document.getElementById('uploadLabel').textContent='📷 לחצי להעלאת תמונה';
+  document.getElementById('photoInput').value='';
+  document.getElementById('addPersonOverlay').classList.add('open');
+}
+
+function handlePhotoUpload(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{ newPersonPhoto=e.target.result; const prev=document.getElementById('newPersonPreview'); prev.src=newPersonPhoto; prev.style.display='block'; document.getElementById('uploadLabel').textContent='📷 שנה תמונה'; };
+  reader.readAsDataURL(file);
+}
+
+function savePerson(){
+  const name=document.getElementById('newPersonName').value.trim();
+  if(!name){ alert('אנא הכנסי שם'); return; }
+  people.push({id:'p_'+Date.now(),name,photo:newPersonPhoto||null});
+  syncSave('people'); renderPeople(); closeAllModals();
+}
+
+// ─── SYMBOLS ──────────────────────────────────────────
+function renderSymbols(){
+  const grid=document.getElementById('symbols-grid'); grid.innerHTML='';
+  customSymbols.forEach(sym=>{
+    const card=document.createElement('div'); card.className='person-card';
+    card.innerHTML=`<div class="person-photo-placeholder" style="font-size:1.8rem;">${sym.emoji}</div><div class="person-name">${sym.name}</div>`;
+    const del=document.createElement('button'); del.className='person-delete'; del.textContent='✕';
+    del.onclick=()=>{ if(confirm(`למחוק את ${sym.name}?`)){ customSymbols=customSymbols.filter(x=>x.id!==sym.id); syncSave('symbols'); renderSymbols(); } };
+    card.appendChild(del); grid.appendChild(card);
+  });
+  if(isParent){
+    const add=document.createElement('div'); add.className='add-card-btn'; add.textContent='＋'; add.onclick=openAddSymbol; grid.appendChild(add);
+  }
+}
+
+function openAddSymbol(){
+  selectedSymbolEmoji='⭐';
+  document.getElementById('newSymbolName').value='';
+  document.getElementById('selectedEmojiDisplay').textContent='⭐';
+  const grid=document.getElementById('emojiSelectorGrid'); grid.innerHTML='';
+  ALL_EMOJIS.forEach(em=>{
+    const btn=document.createElement('button'); btn.className='es-btn'+(em==='⭐'?' selected':''); btn.textContent=em;
+    btn.onclick=()=>{ selectedSymbolEmoji=em; document.getElementById('selectedEmojiDisplay').textContent=em; grid.querySelectorAll('.es-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); };
+    grid.appendChild(btn);
+  });
+  document.getElementById('addSymbolOverlay').classList.add('open');
+}
+
+function saveSymbol(){
+  const name=document.getElementById('newSymbolName').value.trim();
+  if(!name){ alert('אנא הכנסי שם לסמל'); return; }
+  customSymbols.push({id:'s_'+Date.now(),name,emoji:selectedSymbolEmoji});
+  syncSave('symbols'); renderSymbols(); closeAllModals();
+}
+
+// ─── AUTH ─────────────────────────────────────────────
+function setParentMode(val){
+  isParent=val;
+  const badge=document.getElementById('modeBadge');
+  badge.className='mode-badge '+(val?'parent':'child');
+  badge.textContent=val?'✏️ מצב הורה':'👁️ מצב צפייה';
+  ['people','symbols'].forEach(t=>{ document.getElementById('tab-btn-'+t).classList.toggle('hidden',!val); });
+  renderTable(); renderPeople(); renderSymbols(); renderSettings();
+}
+
+function showLogin(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginCode').value='';
+  document.getElementById('loginError').style.display='none';
+  setTimeout(()=>document.getElementById('loginCode').focus(),100);
+}
+
+function cancelLogin(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+function doLogin(){
+  const code=document.getElementById('loginCode').value;
+  if(!parentCode){
+    // First time — set code
+    if(code.length<4){ document.getElementById('loginError').style.display='block'; document.getElementById('loginError').textContent='קוד חייב להיות לפחות 4 תווים'; return; }
+    parentCode=code;
+    syncSave('code');
+    cancelLogin();
+    setParentMode(true);
+    return;
+  }
+  if(code===parentCode){
+    cancelLogin();
+    setParentMode(true);
+  } else {
+    document.getElementById('loginError').style.display='block';
+    document.getElementById('loginError').textContent='קוד שגוי, נסי שנית';
+  }
+}
+
+function renderSettings(){
+  const info=document.getElementById('settingsParentInfo');
+  const setup=document.getElementById('setupCodeSection');
+  if(isParent){
+    info.innerHTML=`<p style="font-size:0.85rem;color:var(--light-brown);margin-bottom:10px;">את במצב הורה ✅</p><button class="btn-secondary" onclick="setParentMode(false)" style="margin-bottom:8px;">יציאה ממצב הורה</button>`;
+    setup.style.display='block';
+  } else {
+    info.innerHTML=`<p style="font-size:0.85rem;color:var(--light-brown);margin-bottom:10px;">כרגע במצב צפייה</p><button class="btn-primary" onclick="showLogin()">🔐 כניסת הורה</button>`;
+    setup.style.display='none';
+  }
+}
+
+function saveCode(){
+  const c1=document.getElementById('newCode1').value;
+  const c2=document.getElementById('newCode2').value;
+  if(c1.length<4){ alert('קוד חייב להיות לפחות 4 תווים'); return; }
+  if(c1!==c2){ alert('הקודים לא תואמים'); return; }
+  parentCode=c1;
+  syncSave('code');
+  document.getElementById('newCode1').value='';
+  document.getElementById('newCode2').value='';
+  alert('✅ קוד נשמר בהצלחה!');
+}
+
+// ─── TABS ─────────────────────────────────────────────
+function showTab(tab){
+  document.getElementById('tab-schedule').classList.toggle('visible',tab==='schedule');
+  ['people','symbols','settings'].forEach(t=>{ document.getElementById('tab-'+t).classList.toggle('visible',t===tab); });
+  ['schedule','people','symbols','settings'].forEach(t=>{ const el=document.getElementById('tab-btn-'+t); if(el) el.classList.toggle('active',t===tab); });
+}
+
+// ─── MODALS ───────────────────────────────────────────
+function closeAllModals(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); }
+document.querySelectorAll('.overlay').forEach(o=>{ o.addEventListener('click',e=>{ if(e.target===o) closeAllModals(); }); });
+
+// ─── INIT ─────────────────────────────────────────────
+syncLoad();
+</script>
+</body>
+</html>
